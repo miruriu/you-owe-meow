@@ -9,6 +9,7 @@ Split bill, no cakar-cakaran. Aplikasi web untuk mencatat utang bareng teman set
 - Utang dua arah otomatis dipotong, jadi yang tampil tinggal selisihnya
 - Calendebt: kalender belanja dengan total per hari dan per bulan
 - Foto struk (JPG, PNG, HEIC)
+- Tandai lunas pakai cash atau transfer
 - Info rekening, e-wallet, dan gambar QRIS tiap teman
 - Teks tagihan siap kirim lewat WhatsApp
 - Tampilan ramah HP
