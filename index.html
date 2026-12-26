@@ -263,7 +263,7 @@ function slip(ready){const el=$('slip');
  else top=`<h2>Duit yang masih nyangkut</h2><div class="big num">${rp(ps.reduce((s,p)=>s+p.n,0))}</div>`;
  el.innerHTML=top+(ps.length?ps.map((p,i)=>`<div class="debt"><div class="who">${av(p.from)}<span><b>${nm(p.from)}</b> ${p.n?'owes':'dan'} <b>${nm(p.to)}</b></span>${av(p.to)}<span class="num">${p.n?rp(p.n):'Impas'}</span></div>
  ${(()=>{const o=opened.has(pk(p)),q=picked(p),part=q.items.length<p.items.length,no=q.n<0||!q.items.length?'disabled':'',c=new Set(p.items.map(x=>x[0].id)).size;return`<button class="tog" id="o-${esc(pk(p))}" data-open="${esc(pk(p))}" aria-expanded="${o}"><span>${o?'Tutup rincian':`Dari ${c} belanja, cek apa aja`}</span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg></button>${o?detail(p,q):''}
- <div class="row">${p.n?`<button id="q-${i}" class="go payb" data-qris="${i}" ${no||(q.n?'':'disabled')}>${part&&q.n>0?`Bayar ${rp(q.n)}`:'Bayar'}</button>`:''}<button id="s-${i}" class="edit" data-settle="${i}" ${no}>Paid, lunas!</button>${p.n?`<button id="t-${i}" data-bill="${i}" ${no||(q.n?'':'disabled')}>Colek dia</button>`:''}`})()}</div></div>`).join(''):`<div class="debt meow"><div><svg class="happy" aria-hidden="true"><use href="#${bills.length?'cathappy':'cat'}"/></svg><p>${bills.length?'All paid, purrfect! Friendship saved.':'Masih kosong nih. Spill the first bill!'}</p></div></div>`)}
+ <div class="row">${p.n?`<button id="q-${i}" class="go payb" data-qris="${i}" ${no||(q.n?'':'disabled')}>${part&&q.n>0?`Bayar ${rp(q.n)}`:'Bayar'}</button>`:''}<button id="s-${i}" class="edit" data-settle="${i}" ${no}>Paid, lunas!</button>${p.n?`<button id="t-${i}" data-bill="${i}" ${no||(q.n?'':'disabled')}>Colek dia</button>`:''}`})()}</div></div>`).join(''):`<div class="debt meow"><div><svg class="happy" aria-hidden="true"><use href="#${bills.length?'cathappy':'cat'}"/></svg><p>${bills.length?'Lunas semua. Kucing pun bobo nyenyak.':'Masih kosong nih. Spill the first bill!'}</p></div></div>`)}
 
 function list(ready){const q=$('q').value.trim().toLowerCase();
  if(!ready)return $('list').innerHTML='';
@@ -419,9 +419,9 @@ function plist(){const el=$('plist');if(el.contains(document.activeElement)&&doc
 function lines(ps){return ps.filter(p=>p.n).map(p=>`${P(p.from).name} owes ${P(p.to).name}: ${rp(p.n)}\n`+[...p.items].sort((a,b)=>a[0].date.localeCompare(b[0].date)).map(([b,i])=>`- ${day(b.date)}, ${b.title}: ${i===p.from?'':'dikurangi '}${rp(b.shares[i])}`).join('\n')).join('\n\n').replace(/\u00a0/g,' ')}
 const VIBE={
  santai:{l:'Santai',all:t=>[`Tea time, gengs! Ini duit yang masih nyangkut per ${t}:`,'Yang merasa, silakan bergerak. Meow!'],
-  one:n=>[`Hai ${n}, friendly remindmeow ya, bestie!`,'Pay up when you can, love you!'],none:'All paid, no drama. Friendship saved!'},
+  one:n=>[`Hai ${n}, friendly remindmeow ya, bestie!`,'Pay up when you can, love you!'],none:'Lunas semua. Kucing pun bobo nyenyak.'},
  drama:{l:'Drama',all:t=>[`BREAKING MEOWS! Ada dompet yang sedang berduka. Daftar tersangka per ${t}:`,'Barang bukti lengkap. Kami tunggu itikad baiknya.'],
-  one:n=>[`${n}, kucingku nangis semalaman. Katanya kamu masih punya utang ini:`,'Tolong bayar, biar dia bisa bobo nyenyak.'],none:'Kasus ditutup! Semua tersangka sudah bayar. Kucing pun tidur nyenyak.'},
+  one:n=>[`${n}, kucingku nangis semalaman. Katanya kamu masih punya utang ini:`,'Tolong bayar, biar dia bisa bobo nyenyak.'],none:'Kasus ditutup! Semua tersangka sudah bayar. Cakar resmi disimpan.'},
  halus:{l:'Halus',all:t=>[`Halo semuanya, izin update patungan kita per ${t} ya:`,'Kalau ada yang kurang pas, kabarin aja. Makasih!'],
   one:n=>[`Hai ${n}, maaf ganggu ya. Ini catatan patungan kita:`,'Santai aja, kabarin kalau sudah. Makasih ya!'],none:'Semua patungan kita sudah lunas. Makasih ya, semuanya!'}};
 let vibe=VIBE[mem.get('vibe')]?mem.get('vibe'):'santai',tea=null;
