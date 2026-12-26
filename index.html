@@ -39,6 +39,11 @@ h1{font-size:clamp(34px,6vw,50px)}
 .debt .who{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .debt .who .num{margin-left:auto;font-weight:700;font-size:19px}
 .debt button{padding-inline:14px;font-size:15px}
+.debt .tog{justify-content:space-between;width:100%;text-align:left;font-weight:600}.tog svg{flex:none;transition:transform .2s}.tog[aria-expanded=true] svg{transform:rotate(180deg)}
+.picks{display:grid;border:2px solid var(--line);border-radius:14px;overflow:hidden}.pk{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.debt .pick{flex:1;display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:none;border-radius:0;padding:10px 12px;font-weight:400;line-height:1.3}.pick>span:nth-child(2){overflow-wrap:anywhere}.pick small{display:block;font-size:14px;color:var(--soft)}
+.ck{width:26px;height:26px;border-radius:8px;border:2px solid var(--soft);display:grid;place-items:center;color:transparent}[aria-pressed=true]>.ck{background:var(--ok);border-color:var(--ok);color:var(--bg)}.pick[aria-pressed=false]{color:var(--soft)}
+.debt .pic{background:none;font-size:14px;padding-inline:10px;text-decoration:underline}.psum{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;background:var(--tint);font-weight:700}
 @media(min-width:800px){header .wrap{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}header .wrap>:first-child{padding-bottom:36px}}
 h1{display:flex;align-items:center;gap:.22em}h1>span{flex:none}
 .cash{position:relative;width:1.5em;height:1em}.cash i{position:absolute;font-style:normal;line-height:1;animation:bob 2.6s ease-in-out infinite alternate}.cash i:nth-child(1){font-size:.78em;left:0;top:-.1em}.cash i:nth-child(2){font-size:.5em;left:1.75em;top:-.2em;animation-delay:-.9s}.cash i:nth-child(3){font-size:.5em;left:1.7em;top:1.05em;animation-delay:-1.7s}
@@ -225,6 +230,16 @@ function pairs(){const m=new Map();
  for(const b of bills)for(const i of unpaid(b)){const[a,z]=[i,b.payer].sort(),k=a+'|'+z;let r=m.get(k);if(!r)m.set(k,r={a,z,net:0,items:[]});r.net+=i===a?b.shares[i]:-b.shares[i];r.items.push([b,i])}
  return[...m.values()].map(r=>r.net>=0?{from:r.a,to:r.z,n:r.net,items:r.items}:{from:r.z,to:r.a,n:-r.net,items:r.items}).filter(r=>!me||r.from===me||r.to===me).sort((x,y)=>y.n-x.n)}
 
+/* rincian tiap utang: belanja mana saja, bisa dipilih sebagian */
+const opened=new Set(),off=new Set(),pk=p=>[p.from,p.to].sort().join('|'),ik=([b,i])=>b.id+'|'+i;
+const picked=p=>{const items=opened.has(pk(p))?p.items.filter(x=>!off.has(ik(x))):p.items;return{...p,all:p.items.length,items,n:items.reduce((s,[b,i])=>s+(i===p.from?b.shares[i]:-b.shares[i]),0)}};
+const TICK='<span class="ck" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg></span>';
+const pickAt=i=>{const p=pairs()[i];return p?picked(p):null};
+function detail(p,q){const L=[...p.items].sort((a,b)=>a[0].date.localeCompare(b[0].date));
+ return`<div class="picks">${L.map(x=>{const[b,i]=x,k=esc(ik(x)),mine=i===p.from,what=b.items.filter(t=>t.who.includes(i)).map(t=>t.n||'Item').join(', ');
+  return`<div class="pk"><button class="pick" id="k-${k}" data-pick="${k}" aria-pressed="${!off.has(ik(x))}">${TICK}<span><b>${esc(b.title)}</b><small>${day(b.date)}</small>${what?`<small>${esc(what)}</small>`:''}${mine?'':`<small>${nm(i)} yang utang di sini, jadi dikurangi</small>`}</span><b class="num">${mine?'':'-'}${rp(b.shares[i])}</b></button>${b.photo?`<button class="pic" data-photo="${esc(b.id)}" aria-label="Lihat struk ${esc(b.title)}">Struk</button>`:''}</div>`}).join('')}
+ <div class="psum"><span>${q.items.length===p.items.length?'Semua dipilih':`Dipilih ${q.items.length} dari ${p.items.length}`}</span><span class="num">${q.n<0?'-':''}${rp(Math.abs(q.n))}</span></div></div>${q.n<0?`<p class="sub">Yang dipilih malah bikin ${nm(p.to)} yang utang. Centang belanja ${nm(p.from)} juga.</p>`:!q.items.length?'<p class="sub">Centang dulu belanja yang mau dibayar.</p>':''}`}
+
 /* tampilan */
 function keep(fn){const id=document.activeElement?.id;fn();if(id&&document.activeElement?.id!==id)$(id)?.focus({preventScroll:true})}
 const render=()=>keep(()=>{
@@ -247,7 +262,8 @@ function slip(ready){const el=$('slip');
   top=`<h2>${t>0?`${nm(me)} lagi ditungguin duitnya`:t<0?`${nm(me)} still owes`:`${nm(me)} is debt-free`}</h2><div class="big num">${rp(Math.abs(t))}</div>${inn&&out?`<p class="sub">Ditagih ke teman ${rp(inn)}, utang ke teman ${rp(out)}</p>`:''}`}
  else top=`<h2>Duit yang masih nyangkut</h2><div class="big num">${rp(ps.reduce((s,p)=>s+p.n,0))}</div>`;
  el.innerHTML=top+(ps.length?ps.map((p,i)=>`<div class="debt"><div class="who">${av(p.from)}<span><b>${nm(p.from)}</b> ${p.n?'owes':'dan'} <b>${nm(p.to)}</b></span>${av(p.to)}<span class="num">${p.n?rp(p.n):'Impas'}</span></div>
- <div class="row">${p.n?`<button id="q-${i}" class="go payb" data-qris="${i}">Bayar</button>`:''}<button id="s-${i}" class="edit" data-settle="${i}">Paid, lunas!</button>${p.n?`<button id="t-${i}" data-bill="${i}">Colek dia</button>`:''}<span class="sub">dari ${new Set(p.items.map(x=>x[0].id)).size} belanja</span></div></div>`).join(''):`<div class="debt meow"><div><svg class="happy" aria-hidden="true"><use href="#${bills.length?'cathappy':'cat'}"/></svg><p>${bills.length?'All paid, purrfect! Friendship saved.':'Masih kosong nih. Spill the first bill!'}</p></div></div>`)}
+ ${(()=>{const o=opened.has(pk(p)),q=picked(p),part=q.items.length<p.items.length,no=q.n<0||!q.items.length?'disabled':'',c=new Set(p.items.map(x=>x[0].id)).size;return`<button class="tog" id="o-${esc(pk(p))}" data-open="${esc(pk(p))}" aria-expanded="${o}"><span>${o?'Tutup rincian':`Dari ${c} belanja, cek apa aja`}</span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg></button>${o?detail(p,q):''}
+ <div class="row">${p.n?`<button id="q-${i}" class="go payb" data-qris="${i}" ${no||(q.n?'':'disabled')}>${part&&q.n>0?`Bayar ${rp(q.n)}`:'Bayar'}</button>`:''}<button id="s-${i}" class="edit" data-settle="${i}" ${no}>Paid, lunas!</button>${p.n?`<button id="t-${i}" data-bill="${i}" ${no||(q.n?'':'disabled')}>Colek dia</button>`:''}`})()}</div></div>`).join(''):`<div class="debt meow"><div><svg class="happy" aria-hidden="true"><use href="#${bills.length?'cathappy':'cat'}"/></svg><p>${bills.length?'All paid, purrfect! Friendship saved.':'Masih kosong nih. Spill the first bill!'}</p></div></div>`)}
 
 function list(ready){const q=$('q').value.trim().toLowerCase();
  if(!ready)return $('list').innerHTML='';
@@ -287,7 +303,7 @@ async function setPaid(items,val,msg,via=null){const by=new Map();for(const[b,i]
  const run=k=>write(()=>Promise.all([...by].map(([id,v])=>bill(id).update(v[k]))));
  if(await run('n'))toast(msg,()=>run('o'))}
 let ask=null;function askVia(items,who,amt,msg){ask={items,msg};$('vwho').textContent=who;$('vamt').textContent=rp(amt);$('vdlg').showModal()}
-const settled=(p,via)=>`${P(p.from).name} dan ${P(p.to).name} are all good now${via?`, pakai ${VIA[via].toLowerCase()}`:''}.`;
+const settled=(p,via)=>p.items.length<p.all?`${p.items.length} belanja ${P(p.from).name} lunas${via?` pakai ${VIA[via].toLowerCase()}`:''}.`:`${P(p.from).name} dan ${P(p.to).name} are all good now${via?`, pakai ${VIA[via].toLowerCase()}`:''}.`;
 async function addPerson(name,errEl){name=name.trim().replace(/\s+/g,' ');errEl.hidden=true;if(!name)return null;
  if(people.some(p=>p.name.toLowerCase()===name.toLowerCase())){errEl.textContent=`${name} sudah ada.`;errEl.hidden=false;return null}
  const used=people.map(p=>p.c%COL.length),free=COL.findIndex((_,i)=>!used.includes(i)),r=db.collection('people').doc();
@@ -423,18 +439,20 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
  else if(t.id==='addday')people.length<2?friends():openForm(null,sel);
  else if('v'in s){me=s.v;mem.set('me',me);render()}
  else if(s.f){filter=s.f;mem.set('filter',filter);render()}
- else if(s.settle){const p=pairs()[s.settle];if(p)askVia(p.items,`${P(p.from).name} bayar ke ${P(p.to).name}`,p.n,v=>settled(p,v))}
+ else if(s.settle){const p=pickAt(s.settle);if(p)askVia(p.items,`${P(p.from).name} bayar ke ${P(p.to).name}`,p.n,v=>settled(p,v))}
+ else if(s.open){if(opened.delete(s.open)){for(const p of pairs())if(pk(p)===s.open)p.items.forEach(x=>off.delete(ik(x)))}else opened.add(s.open);render()}
+ else if(s.pick){off.delete(s.pick)||off.add(s.pick);render()}
  else if(s.vibe){vibe=s.vibe;mem.set('vibe',vibe);keep(brew)}
- else if(s.via){const a=ask;$('vdlg').close();if(a)setPaid(a.items,today(),a.msg(s.via),s.via)}
- else if(s.qris){pay=pairs()[s.qris]||null;if(pay)showPay()}
+ else if(s.via){const a=ask;$('vdlg').close();if(a)off.clear();if(a)setPaid(a.items,today(),a.msg(s.via),s.via)}
+ else if(s.qris){pay=pickAt(s.qris);if(pay)showPay()}
   else if(s.mset)openPay(s.mset);
  else if(t.id==='mqset')askQr(mf);
  else if(t.id==='rcopy'){try{await navigator.clipboard.writeText(P(pay.to).no.replace(/[ -]/g,''));toast('Nomor tersalin.')}catch{toast('Belum bisa disalin, ketik manual ya.')}}
  else if(t.id==='mqdel'){const p={...P(mf)},o={qr:p.qr,qn:p.qn},w=v=>write(()=>db.collection('people').doc(p.id).update(v));if(await w({qr:'',qn:''})){trash(o.qr);refreshPay(p.id);toast(`QRIS ${p.name} dilepas.`,()=>w(o))}}
  else if(t.id==='qadd')openPay(pay.to);
  else if(t.id==='qcopy'){try{await navigator.clipboard.writeText(String(pay.n));toast('Nominal tersalin.')}catch{toast('Belum bisa disalin, ketik manual ya.')}}
- else if(t.id==='qdone'){const p=pay;$('qdlg').close();const to=P(p.to);to.no||to.qr?setPaid(p.items,today(),settled(p,'tf'),'tf'):askVia(p.items,`${P(p.from).name} bayar ke ${to.name}`,p.n,v=>settled(p,v))}
- else if(s.bill){const p=pairs()[s.bill];if(p){const o=P(p.to);share({name:P(p.from).name,body:lines([p]),rek:o.no?`Transfer ke ${o.bk} ${o.no}${o.an?' a.n. '+o.an:''}`:''},'Colek '+P(p.from).name)}}
+ else if(t.id==='qdone'){const p=pay;$('qdlg').close();const to=P(p.to);if(to.no||to.qr)off.clear();to.no||to.qr?setPaid(p.items,today(),settled(p,'tf'),'tf'):askVia(p.items,`${P(p.from).name} bayar ke ${to.name}`,p.n,v=>settled(p,v))}
+ else if(s.bill){const p=pickAt(s.bill);if(p){const o=P(p.to);share({name:P(p.from).name,body:lines([p]),rek:o.no?`Transfer ke ${o.bk} ${o.no}${o.an?' a.n. '+o.an:''}`:''},'Colek '+P(p.from).name)}}
  else if(s.pay){const b=bills.find(x=>x.id===s.pay);if(b){const n=P(s.who).name;if(b.paid[s.who])setPaid([[b,s.who]],null,`${n} ditandai belum lunas.`);else askVia([[b,s.who]],`${n} bayar ke ${P(b.payer).name}, ${b.title}`,b.shares[s.who],v=>`${n} lunas pakai ${VIA[v].toLowerCase()}.`)}}
  else if(s.edit){const b=bills.find(x=>x.id===s.edit);if(b)openForm(b)}
  else if(s.del){const b=bills.find(x=>x.id===s.del);if(b&&await write(()=>bill(b.id).delete())){trash(b.photo);toast(`"${b.title}" dihapus.`,()=>write(()=>bill(b.id).set(body(b))))}}
@@ -457,7 +475,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
  else if(t.id==='copy'){try{await navigator.clipboard.writeText($('stext').value);toast('Teks tersalin.')}catch{$('stext').select();toast('Teks sudah dipilih, salin manual ya.')}}});
 function newItem(){d.items.push({n:'',q:1,p:0,who:[]});items();$('in-'+(d.items.length-1)).focus()}
 $('items').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();newItem()}});
-$('qfile').addEventListener('change',e=>{setQr(e.target.files[0]);e.target.value=''});$('vdlg').addEventListener('close',()=>ask=null);$('mform').addEventListener('submit',savePay);$('qdlg').addEventListener('close',()=>pay=null);
+$('qfile').addEventListener('change',e=>{setQr(e.target.files[0]);e.target.value=''});$('vdlg').addEventListener('close',()=>ask=null);$('mform').addEventListener('submit',savePay);$('mform').addEventListener('input',()=>$('merr').hidden=true);$('qdlg').addEventListener('close',()=>pay=null);
 $('file').addEventListener('change',e=>{pick(e.target.files[0]);e.target.value=''});
 $('big').addEventListener('error',()=>{$('big').hidden=true;$('gerr').hidden=false});
 function friends(){$('perr').hidden=true;$('pdlg').showModal();plist();$('pname').focus()}
