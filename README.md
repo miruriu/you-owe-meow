@@ -1,6 +1,6 @@
 # You Owe Meow
 
-This cat keeps the receipts. Literally. Aplikasi web untuk mencatat utang bareng teman setelah belanja atau makan bareng.
+Split bill, no cakar-cakaran. Aplikasi web untuk mencatat utang bareng teman setelah belanja atau makan bareng.
 
 ## Fitur
 
