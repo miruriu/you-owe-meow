@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light"><meta name="theme-color" content="#ffd23f">
+<script>try{if(localStorage.getItem("mode")==="dark")document.documentElement.dataset.mode="dark"}catch{}</script><meta name="theme-color" content="#ffd23f">
 <title>You Owe Meow</title>
 <meta name="description" content="Pencatat utang dan split bill bareng teman.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap">
 <style>
-:root{color-scheme:light;--bg:light-dark(#fff,#18132a);--ink:light-dark(#2b1b4d,#f4effc);--soft:light-dark(#665a80,#b9add2);--line:light-dark(#e6e0ef,#3b3157);--head:light-dark(#ffd23f,#3a2a68);--headsoft:light-dark(#57450f,#d3c6f0);--paper:light-dark(#fff,#251d3f);--tint:light-dark(#f5f1fb,#2b2248);--hot:light-dark(#d42c4e,#ff7f96);--hotink:light-dark(#fff,#2b1020);--ok:light-dark(#0c7357,#74dcb8);--okbg:light-dark(#dcf6ec,#173f39);--dark:#2b1b4d}
+:root{color-scheme:light;--bg:light-dark(#fff,#17151a);--ink:light-dark(#2b1b4d,#f6f1e7);--soft:light-dark(#665a80,#b9b1c0);--line:light-dark(#e6e0ef,#403b49);--head:light-dark(#ffd23f,#f0c02c);--headsoft:#57450f;--paper:light-dark(#fff,#242129);--tint:light-dark(#f5f1fb,#322e39);--hot:light-dark(#d42c4e,#ff8ba0);--ok:light-dark(#0c7357,#74dcb8);--okbg:light-dark(#dcf6ec,#173f39);--dark:#2b1b4d}
+:root[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.1;margin:0;font-weight:700}
@@ -13,7 +14,9 @@ p{margin:0}.wrap{max-width:1080px;margin:auto;padding-inline:max(16px,4vw)}
 button,input,textarea{font:inherit;color:inherit}
 button,.btn{min-height:44px;padding:8px 16px;border:0;border-radius:14px;background:var(--tint);font-weight:700;cursor:pointer;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px}
 button:hover,.btn:hover{filter:brightness(.96)}button:disabled{opacity:.5;cursor:default}
-.go{background:var(--hot);color:var(--hotink)}
+.go{background:#d42c4e;color:#fff}
+header,.hd,.payer,.rek{color:var(--dark)}.slip{color:var(--ink)}#payer button{color:var(--dark)}#payer button[aria-pressed=true]{color:var(--ink)}
+#mode2{width:48px;padding:0}#mode2 svg{width:22px;height:22px}#mode2 .sun{display:none}[data-mode=dark] #mode2 .sun{display:block}[data-mode=dark] #mode2 .moon{display:none}
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 .av{flex:none;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;color:var(--dark);font-weight:700;font-size:15px}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -29,7 +32,7 @@ h1{font-size:clamp(34px,6vw,50px)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border-radius:99px;padding:5px 15px 5px 6px;background:var(--paper);font-weight:600}
 .chip.t{padding-inline:16px}.chip .av{width:32px;height:32px;font-size:14px}
-.chip[aria-pressed=true]{background:var(--dark);color:#fff}
+.chip[aria-pressed=true]{background:light-dark(#2b1b4d,#f6f1e7);color:light-dark(#fff,#17151a)}
 .acts{margin-top:18px}.acts button:not(.go){background:var(--paper)}
 .slip{position:relative;background:var(--paper);padding:22px 20px 34px;border-radius:14px 14px 0 0;margin-bottom:-26px;filter:drop-shadow(0 5px 0 light-dark(#00000014,#0000));-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/18px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/18px 100%}
 .shade{filter:drop-shadow(0 4px 10px light-dark(#5c450040,#0008))}
@@ -49,9 +52,9 @@ h1{display:flex;align-items:center;gap:.22em}h1>span{flex:none}
 .cash{position:relative;width:1.5em;height:1em}.cash i{position:absolute;font-style:normal;line-height:1;animation:bob 2.6s ease-in-out infinite alternate}.cash i:nth-child(1){font-size:.78em;left:0;top:-.1em}.cash i:nth-child(2){font-size:.5em;left:1.75em;top:-.2em;animation-delay:-.9s}.cash i:nth-child(3){font-size:.5em;left:1.7em;top:1.05em;animation-delay:-1.7s}
 @keyframes bob{from{transform:translateY(-3px) rotate(-7deg)}to{transform:translateY(4px) rotate(8deg)}}
 .mw{white-space:nowrap}.mw svg{height:.86em;width:.93em;vertical-align:-.1em;margin-inline:.05em}
-:root{--catb:light-dark(#2b1b4d,#f4effc);--cate:light-dark(#ffd23f,#3a2a68)}
+:root{--catb:#2b1b4d;--cate:var(--head)}
 .shade{position:relative;margin-top:34px}.peek{position:absolute;right:26px;top:-41px;width:76px;height:70px}.paw{position:absolute;top:-6px;width:20px;height:15px;border-radius:9px;background:var(--catb);z-index:1}
-.happy{width:92px;height:85px;display:block;margin:6px auto 8px;--cate:light-dark(#ffd23f,#3a2a68)}.meow{text-align:center}
+.happy{width:92px;height:85px;display:block;margin:6px auto 8px;--catb:light-dark(#2b1b4d,#f6f1e7);--cate:light-dark(#ffd23f,#242129)}.meow{text-align:center}
 @media(min-width:800px){.shade{margin-top:26px}h1{font-size:clamp(36px,4.1vw,50px)}}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="cat" viewBox="0 0 54 50"><path style="fill:var(--catb)" d="M7 27L8 4q.4-2.400 2.600-1L21 12h12L43.400 3q2.200-1.400 2.600 1l1 23c0 13-9 21-20 21S7 40 7 27z"/><circle style="fill:var(--cate)" cx="19" cy="26" r="3.400"/><circle style="fill:var(--cate)" cx="35" cy="26" r="3.400"/><path d="M27 32v3m0 0q-4 4-7 1m7-1q4 4 7 1" fill="none" stroke="#ff9fb0" stroke-width="2.400" stroke-linecap="round"/></symbol>
@@ -60,7 +63,7 @@ h1{display:flex;align-items:center;gap:.22em}h1>span{flex:none}
  <div><h1 aria-label="You Owe Meow"><span aria-hidden="true">You owe <span class="mw">me<svg viewBox="0 0 54 50"><use href="#cat"/></svg>w</span></span><span class="cash" aria-hidden="true"><i>💸</i><i>💵</i><i>💰</i></span></h1>
  <p class="lead">Your personal debt collectpurr.</p>
  <div class="chips" id="views" role="group" aria-label="Lihat sebagai"></div>
- <div class="row acts"><button class="go edit" id="add">+ Spill the bill</button><button class="edit" id="friends">The squad</button><button id="share">Share the tea</button></div></div>
+ <div class="row acts"><button class="go edit" id="add">+ Spill the bill</button><button class="edit" id="friends">The squad</button><button id="share">Share the tea</button><button id="mode2" aria-label="Mode gelap" aria-pressed="false"><svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.500 14.300A8.500 8.500 0 0 1 9.700 3.500a8.500 8.500 0 1 0 10.800 10.800z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.200" fill="currentColor"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg></button></div></div>
  <div class="shade"><svg class="peek" viewBox="0 0 54 50" aria-hidden="true"><use href="#cat"/></svg><i class="paw" style="right:84px"></i><i class="paw" style="right:24px"></i><section class="slip" id="slip" aria-live="polite"><h2>Memuat catatan…</h2></section></div>
 </div></header>
 <style>
@@ -93,7 +96,7 @@ input,textarea{width:100%;min-height:46px;padding:9px 13px;border:2px solid var(
 .nav{display:flex;gap:8px;align-items:center;margin-bottom:12px}.nav h2{flex:1;font-size:24px}.nav button{padding-inline:14px}.nav .ar{font-size:24px;line-height:1}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.grid>span{text-align:center;font-size:14px;color:var(--soft);font-weight:700;padding-bottom:4px}
 .grid button{flex-direction:column;justify-content:flex-start;gap:3px;padding:6px 1px;min-height:74px;border-radius:12px;border:2px solid transparent;background:none;font-weight:600;line-height:1.1}
-.grid .has{background:light-dark(#fff0b8,#3a2a68)}.grid .now i{background:var(--ink);color:var(--bg)}.grid i{font-style:normal;min-width:26px;padding:3px 4px;border-radius:9px}
+.grid .has{background:light-dark(#fff0b8,#4b3d12)}.grid .now i{background:var(--ink);color:var(--bg)}.grid i{font-style:normal;min-width:26px;padding:3px 4px;border-radius:9px}
 .grid [aria-pressed=true]{border-color:var(--hot)}.dots{display:flex;gap:3px;height:10px}.dots b{width:10px;height:10px;border-radius:50%;border:1px solid #2b1b4d66}.grid small{font-size:13px;letter-spacing:-.02em;white-space:nowrap}
 .sum{background:var(--tint);border-radius:18px;padding:14px 16px;margin-bottom:14px}.sum .big{font-size:32px}.sum .res{margin-top:10px}.sum h3{font-size:18px}.day .cards{grid-template-columns:minmax(0,1fr)}.mon{margin:16px 0 0}
 #note{background:var(--okbg);padding:12px 16px;border-radius:14px;margin-bottom:22px}
@@ -149,7 +152,7 @@ details{border-top:1px solid var(--line);padding:4px 16px;font-size:15px}summary
 @media(max-width:600px){
 header{padding-top:18px}h1{font-size:clamp(31px,9.2vw,38px)}.lead{margin-block:2px 12px}
 #views{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:4px 16px;scrollbar-width:none}#views::-webkit-scrollbar{display:none}#views .chip{flex:none}
-.acts{display:grid;grid-template-columns:1fr 1fr;margin-top:10px}.ro .acts{grid-template-columns:1fr}
+.acts{display:grid;grid-template-columns:1fr 1fr 48px;margin-top:10px}.ro .acts{grid-template-columns:1fr 48px}
 #add{position:fixed;left:16px;right:16px;bottom:14px;z-index:5;min-height:54px;border-radius:18px;font-size:17px;box-shadow:0 4px 14px #0005}
 .slip{padding:18px 16px 32px}.debt .who{flex-wrap:nowrap;gap:6px}.debt .who>span:nth-child(2){overflow-wrap:anywhere;line-height:1.25}.debt .who .av{width:32px;height:32px}.debt .who .num{font-size:17px;flex:none}
 .debt .row{display:grid;grid-template-columns:1fr 1fr}.debt .row .sub{grid-column:1/-1;order:-1;font-size:14px}.debt .row .payb{grid-column:1/-1}.ro .debt .row{grid-template-columns:1fr}
@@ -496,6 +499,10 @@ $('form').addEventListener('input',e=>{const t=e.target,m=()=>{const n=num(t.val
  if(t.id==='title'||t.id==='date'||t.id==='memo')d[t.id]=t.value;else if(t.id==='total')d.total=m();else if(t.id==='clue')d.clue=t.value;else if(['tax','svc','disc'].includes(t.id))d[t.id]=m();else if(t.dataset.it){const k=t.dataset.k;d.items[t.dataset.it][k]=k==='n'?t.value:k==='q'?(t.value=t.value.replace(/\D/g,'').slice(0,3),+t.value||0):m()}else if(t.dataset.c)d.cust[t.dataset.c]=m();hint()});
 $('fdlg').addEventListener('close',()=>{ctl?.abort();if(d?.url)URL.revokeObjectURL(d.url);d=null});
 $('q').addEventListener('input',()=>list(gotP&&gotB));$('stext').addEventListener('input',wa);
+
+/* terang atau gelap, diingat di perangkat ini */
+const dark=()=>document.documentElement.dataset.mode==='dark';$('mode2').setAttribute('aria-pressed',dark());
+$('mode2').addEventListener('click',()=>{const on=!dark();if(on)document.documentElement.dataset.mode='dark';else delete document.documentElement.dataset.mode;mem.set('mode',on?'dark':'light');$('mode2').setAttribute('aria-pressed',on)});
 
 /* mulai */
 async function start(h){h=h||{};if(h.q)$('q').value=h.q;let back=h.d;

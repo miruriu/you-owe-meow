@@ -13,6 +13,7 @@ Your personal debt collectpurr. Aplikasi web untuk mencatat utang bareng teman s
 - Tandai lunas pakai cash atau transfer
 - Info rekening, e-wallet, dan gambar QRIS tiap teman
 - Teks tagihan siap kirim lewat WhatsApp
+- Mode terang dan gelap
 - Tampilan ramah HP
 
 ## Menjalankan
