@@ -127,6 +127,7 @@ details{border-top:1px solid var(--line);padding:4px 16px;font-size:15px}summary
 .fr{flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px}.fr input{flex:1 1 100px}.fr .q{flex-basis:100%;display:flex;gap:8px;align-items:center;padding-left:44px;font-size:14px;color:var(--soft)}.fr .q span{flex:1;overflow-wrap:anywhere}.fr .q button{font-size:14px;padding-inline:12px}
 #qbox{background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px;text-align:center}#qimg{display:block;margin:auto;width:100%;max-width:300px;max-height:46vh;object-fit:contain}
 .rek{background:var(--head);border-radius:18px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.rek b{display:block;font-size:22px;line-height:1.25;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.rek .sub{color:var(--headsoft);overflow-wrap:anywhere}.rek button{background:var(--paper)}.rek>div{flex:1 1 170px}
+#vibe button{flex:1}
 #qdlg .big{font-size:38px}
 .via{display:grid;grid-template-columns:1fr 1fr;gap:10px}.via button{flex-direction:column;gap:8px;min-height:116px;border-radius:18px;font-size:18px;border:2px solid var(--line);background:var(--paper)}.via button:hover{border-color:var(--hot)}.via svg{width:44px;height:34px}#qdlg ol{margin:0;padding-left:20px;font-size:15px}
 #big{display:block;max-width:100%;margin:auto;border-radius:12px}
@@ -173,7 +174,7 @@ dialog{width:100vw;max-width:100vw;max-height:100dvh;border-radius:0;margin:0}#f
  <div class="bd"><p class="sub">Masukkan juga namamu sendiri. Ubah nama langsung di kolomnya.</p><div id="plist" style="display:grid;gap:10px"></div>
  <form class="add" id="pform"><input id="pname" maxlength="30" placeholder="Nama" aria-label="Nama baru" autocomplete="off"><button class="go">Tambah</button></form><p class="err" id="perr" role="alert" hidden></p></div></dialog>
 <dialog id="sdlg" aria-labelledby="stitle"><div class="hd"><h2 id="stitle">Share the tea</h2><button data-x>Tutup</button></div>
- <div class="bd"><textarea id="stext" rows="10" aria-label="Teks ringkasan"></textarea>
+ <div class="bd"><div><span class="lab">Pilih vibe-nya</span><div class="seg" id="vibe" role="group" aria-label="Gaya kalimat"></div></div><textarea id="stext" rows="10" aria-label="Teks ringkasan"></textarea>
  <div class="row"><button class="go" id="copy">Salin teks</button><a class="btn" id="wa" target="_blank" rel="noopener">Kirim lewat WhatsApp</a></div></div></dialog>
 <input type="file" id="qfile" accept="image/*,.heic,.heif" hidden>
 <dialog id="qdlg" aria-labelledby="qtitle"><div class="hd"><h2 id="qtitle">Bayar</h2><button data-x>Tutup</button></div><div class="bd">
@@ -397,7 +398,17 @@ Aturan:
 function plist(){const el=$('plist');if(el.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
  el.innerHTML=people.map(p=>{const used=bills.some(b=>b.payer===p.id||p.id in b.shares);return`<div class="fr">${av(p.id)}<input id="n-${esc(p.id)}" data-n="${esc(p.id)}" value="${esc(p.name)}" maxlength="30" aria-label="Ubah nama ${esc(p.name)}"><button data-rm="${esc(p.id)}" ${used?'disabled title="Masih ada di catatan belanja"':''}>Hapus</button><div class="q"><span>${[p.no&&esc((p.bk+' '+p.no).trim()),p.qr&&'QRIS'].filter(Boolean).join(' + ')||'Belum ada info pembayaran'}</span><button class="edit" data-mset="${esc(p.id)}">Atur pembayaran</button></div></div>`}).join('')}
 function lines(ps){return ps.filter(p=>p.n).map(p=>`${P(p.from).name} owes ${P(p.to).name}: ${rp(p.n)}\n`+[...p.items].sort((a,b)=>a[0].date.localeCompare(b[0].date)).map(([b,i])=>`- ${day(b.date)}, ${b.title}: ${i===p.from?'':'dikurangi '}${rp(b.shares[i])}`).join('\n')).join('\n\n').replace(/\u00a0/g,' ')}
-function share(t,h){$('stitle').textContent=h;$('stext').value=t;wa();$('sdlg').showModal()}
+const VIBE={
+ santai:{l:'Santai',all:t=>[`Tea time, gengs! Ini duit yang masih nyangkut per ${t}:`,'Yang merasa, silakan bergerak. Meow!'],
+  one:n=>[`Hai ${n}, friendly remindmeow ya, bestie!`,'Pay up when you can, love you!'],none:'All paid, no drama. Friendship saved!'},
+ drama:{l:'Drama',all:t=>[`BREAKING MEOWS! Ada dompet yang sedang berduka. Daftar tersangka per ${t}:`,'Barang bukti lengkap. Kami tunggu itikad baiknya.'],
+  one:n=>[`${n}, kucingku nangis semalaman. Katanya kamu masih punya utang ini:`,'Tolong bayar, biar dia bisa bobo nyenyak.'],none:'Kasus ditutup! Semua tersangka sudah bayar. Kucing pun tidur nyenyak.'},
+ halus:{l:'Halus',all:t=>[`Halo semuanya, izin update patungan kita per ${t} ya:`,'Kalau ada yang kurang pas, kabarin aja. Makasih!'],
+  one:n=>[`Hai ${n}, maaf ganggu ya. Ini catatan patungan kita:`,'Santai aja, kabarin kalau sudah. Makasih ya!'],none:'Semua patungan kita sudah lunas. Makasih ya, semuanya!'}};
+let vibe=VIBE[mem.get('vibe')]?mem.get('vibe'):'santai',tea=null;
+function brew(){const v=VIBE[vibe],[a,z]=tea.name?v.one(tea.name):v.all(day(today()));$('stext').value=tea.body?[a,tea.body,tea.rek,z].filter(Boolean).join('\n\n'):v.none;
+ $('vibe').innerHTML=Object.entries(VIBE).map(([k,x])=>`<button id="vb-${k}" data-vibe="${k}" aria-pressed="${k===vibe}">${x.l}</button>`).join('');wa()}
+function share(t,h){tea=t;$('stitle').textContent=h;brew();$('sdlg').showModal()}
 const wa=()=>$('wa').href='https://wa.me/?text='+encodeURIComponent($('stext').value);
 
 /* kejadian */
@@ -410,6 +421,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
  else if('v'in s){me=s.v;mem.set('me',me);render()}
  else if(s.f){filter=s.f;mem.set('filter',filter);render()}
  else if(s.settle){const p=pairs()[s.settle];if(p)askVia(p.items,`${P(p.from).name} bayar ke ${P(p.to).name}`,p.n,v=>settled(p,v))}
+ else if(s.vibe){vibe=s.vibe;mem.set('vibe',vibe);keep(brew)}
  else if(s.via){const a=ask;$('vdlg').close();if(a)setPaid(a.items,today(),a.msg(s.via),s.via)}
  else if(s.qris){pay=pairs()[s.qris]||null;if(pay)showPay()}
   else if(s.mset)openPay(s.mset);
@@ -419,7 +431,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
  else if(t.id==='qadd')openPay(pay.to);
  else if(t.id==='qcopy'){try{await navigator.clipboard.writeText(String(pay.n));toast('Nominal tersalin.')}catch{toast('Belum bisa disalin, ketik manual ya.')}}
  else if(t.id==='qdone'){const p=pay;$('qdlg').close();const to=P(p.to);to.no||to.qr?setPaid(p.items,today(),settled(p,'tf'),'tf'):askVia(p.items,`${P(p.from).name} bayar ke ${to.name}`,p.n,v=>settled(p,v))}
- else if(s.bill){const p=pairs()[s.bill];if(p)share(`Hai ${P(p.from).name}, friendly remindmeow ya, bestie!\n\n${lines([p])}${P(p.to).no?`\n\nTransfer ke ${P(p.to).bk} ${P(p.to).no}${P(p.to).an?' a.n. '+P(p.to).an:''}`:''}\n\nPay up when you can, thank you!`,'Colek '+P(p.from).name)}
+ else if(s.bill){const p=pairs()[s.bill];if(p){const o=P(p.to);share({name:P(p.from).name,body:lines([p]),rek:o.no?`Transfer ke ${o.bk} ${o.no}${o.an?' a.n. '+o.an:''}`:''},'Colek '+P(p.from).name)}}
  else if(s.pay){const b=bills.find(x=>x.id===s.pay);if(b){const n=P(s.who).name;if(b.paid[s.who])setPaid([[b,s.who]],null,`${n} ditandai belum lunas.`);else askVia([[b,s.who]],`${n} bayar ke ${P(b.payer).name}, ${b.title}`,b.shares[s.who],v=>`${n} lunas pakai ${VIA[v].toLowerCase()}.`)}}
  else if(s.edit){const b=bills.find(x=>x.id===s.edit);if(b)openForm(b)}
  else if(s.del){const b=bills.find(x=>x.id===s.del);if(b&&await write(()=>bill(b.id).delete())){trash(b.photo);toast(`"${b.title}" dihapus.`,()=>write(()=>bill(b.id).set(body(b))))}}
@@ -438,7 +450,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
  else if(t.id==='add')people.length<2?friends():openForm();
  else if(t.id==='friends'||t.id==='start')friends();
  else if(t.id==='newpb')inline();
- else if(t.id==='share'){const l=lines(pairs());share(l?`You Owe Meow! Update per ${day(today())}\n\n${l}`:'All paid, no drama. Semua sudah lunas!','Share the tea')}
+ else if(t.id==='share'){share({body:lines(pairs())},'Share the tea')}
  else if(t.id==='copy'){try{await navigator.clipboard.writeText($('stext').value);toast('Teks tersalin.')}catch{$('stext').select();toast('Teks sudah dipilih, salin manual ya.')}}});
 function newItem(){d.items.push({n:'',q:1,p:0,who:[]});items();$('in-'+(d.items.length-1)).focus()}
 $('items').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();newItem()}});
