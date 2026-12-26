@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><meta name="theme-color" content="#ffd23f">
 <title>You Owe Meow</title>
 <meta name="description" content="Pencatat utang dan split bill bareng teman.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#18132a);--ink:light-dark(#2b1b4d,#f4effc);--soft:light-dark(#665a80,#b9add2);--line:light-dark(#e6e0ef,#3b3157);--head:light-dark(#ffd23f,#3a2a68);--headsoft:light-dark(#57450f,#d3c6f0);--paper:light-dark(#fff,#251d3f);--tint:light-dark(#f5f1fb,#2b2248);--hot:light-dark(#d42c4e,#ff7f96);--hotink:light-dark(#fff,#2b1020);--ok:light-dark(#0c7357,#74dcb8);--okbg:light-dark(#dcf6ec,#173f39);--dark:#2b1b4d}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:light-dark(#fff,#18132a);--ink:light-dark(#2b1b4d,#f4effc);--soft:light-dark(#665a80,#b9add2);--line:light-dark(#e6e0ef,#3b3157);--head:light-dark(#ffd23f,#3a2a68);--headsoft:light-dark(#57450f,#d3c6f0);--paper:light-dark(#fff,#251d3f);--tint:light-dark(#f5f1fb,#2b2248);--hot:light-dark(#d42c4e,#ff7f96);--hotink:light-dark(#fff,#2b1020);--ok:light-dark(#0c7357,#74dcb8);--okbg:light-dark(#dcf6ec,#173f39);--dark:#2b1b4d}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.1;margin:0;font-weight:700}
@@ -30,8 +30,6 @@ h1{font-size:clamp(34px,6vw,50px)}
 .chip{border-radius:99px;padding:5px 15px 5px 6px;background:var(--paper);font-weight:600}
 .chip.t{padding-inline:16px}.chip .av{width:32px;height:32px;font-size:14px}
 .chip[aria-pressed=true]{background:var(--dark);color:#fff}
-:root[data-theme=dark] .chip[aria-pressed=true]{background:#ffd23f;color:var(--dark)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chip[aria-pressed=true]{background:#ffd23f;color:var(--dark)}}
 .acts{margin-top:18px}.acts button:not(.go){background:var(--paper)}
 .slip{position:relative;background:var(--paper);padding:22px 20px 34px;border-radius:14px 14px 0 0;margin-bottom:-26px;filter:drop-shadow(0 5px 0 light-dark(#00000014,#0000));-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/18px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/18px 100%}
 .shade{filter:drop-shadow(0 4px 10px light-dark(#5c450040,#0008))}
@@ -89,7 +87,7 @@ input,textarea{width:100%;min-height:46px;padding:9px 13px;border:2px solid var(
 </style>
 <main class="wrap">
  <p id="note" hidden></p>
-<div class="seg" id="menu" role="group" aria-label="Tampilan"><button data-view="list">The receipts</button><button data-view="cal">Kalender</button></div>
+<div class="seg" id="menu" role="group" aria-label="Tampilan"><button data-view="list">The receipts</button><button data-view="cal">Calendebt</button></div>
  <div class="tools" id="tools"><h2>The receipts</h2>
  <div class="seg" id="seg" role="group" aria-label="Status"><button data-f="open">Belum bayar</button><button data-f="done">All good</button><button data-f="all">Semua</button></div>
  <input id="q" type="search" placeholder="Cari belanja" aria-label="Cari belanja"></div>
@@ -259,8 +257,8 @@ function calendar(){const[y,m]=cal.split('-').map(Number),L=mine(),in_=L.filter(
   c+=`<button id="d-${k}" data-day="${k}" ${i===1?`style="grid-column-start:${off+1}"`:''} class="${l.length?'has':''} ${k===today()?'now':''}" aria-pressed="${k===sel}" aria-label="${day(k,{day:'numeric',month:'long'})}${l.length?`, ${l.length} belanja, ${rp(tot(l))}`:', tidak ada belanja'}"><i>${i}</i>${l.length?`<span class="dots">${ps.slice(0,3).map(p=>`<b style="background:${col(p)}"></b>`).join('')}</span><small>${short(tot(l))}</small>`:''}</button>`}
  const D=L.filter(b=>b.date===sel).sort((a,b)=>b.at-a.at),name=sel&&day(sel,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  $('list').innerHTML=`<div class="cal"><section><div class="nav"><h2>${day(cal+'-01',{month:'long',year:'numeric'})}</h2><button id="cn" data-go="0">Hari ini</button><button class="ar" id="cp" data-go="-1" aria-label="Bulan sebelumnya">‹</button><button class="ar" id="cx" data-go="1" aria-label="Bulan berikutnya">›</button></div>
- <div class="grid">${['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>`<span>${x}</span>`).join('')}${c}</div>${in_.length?`<div class="mon">${summary('Total bulan ini',in_).replace('bulan ini',day(cal+'-01',{month:'long'}))}</div>`:'<p class="none">Belum ada belanja di bulan ini.</p>'}</section>
- <section class="day" id="dayp" aria-live="polite">${!sel?'<p class="none" style="margin:0">Pilih tanggal buat lihat belanjanya.</p>':D.length?summary(name,D)+`<div class="cards">${D.map(card).join('')}</div>`:`<div class="sum"><h3>${name}</h3><p class="sub">Nggak ada belanja di tanggal ini.</p></div>`}${sel?'<button class="go edit" id="addday" style="margin-top:14px;width:100%">+ Spill the bill di tanggal ini</button>':''}</section></div>`}
+ <div class="grid">${['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>`<span>${x}</span>`).join('')}${c}</div>${in_.length?`<div class="mon">${summary(day(cal+'-01',{month:'long'})+' habis segini',in_)}</div>`:'<p class="none">Bulan ini masih suci.</p>'}</section>
+ <section class="day" id="dayp" aria-live="polite">${!sel?'<p class="none" style="margin:0">Pilih tanggal, kita bongkar.</p>':D.length?summary(name,D)+`<div class="cards">${D.map(card).join('')}</div>`:`<div class="sum"><h3>${name}</h3><p class="sub">Dompet aman hari ini. Tumben.</p></div>`}${sel?'<button class="go edit" id="addday" style="margin-top:14px;width:100%">+ Spill the bill di tanggal ini</button>':''}</section></div>`}
 function go(n){const[y,m]=cal.split('-').map(Number);if(!n){sel=today();cal=sel.slice(0,7)}else{const x=new Date(y,m-1+n,1);cal=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0');sel=mine().map(b=>b.date).filter(k=>k.startsWith(cal+'-')).sort().pop()||(today().startsWith(cal)?today():'')}render()}
 
 function card(b){const k=esc(b.id);
